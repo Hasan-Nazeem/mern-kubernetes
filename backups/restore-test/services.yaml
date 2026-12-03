@@ -1,0 +1,460 @@
+apiVersion: v1
+items:
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: mern-app
+      meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-10-29T07:23:42Z"
+    labels:
+      app.kubernetes.io/managed-by: Helm
+    name: backend-service
+    namespace: default
+    resourceVersion: "28657"
+    uid: 2a321739-c3a0-4eb8-86b2-4975abb0f010
+  spec:
+    clusterIP: 10.106.17.19
+    clusterIPs:
+    - 10.106.17.19
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - port: 3000
+      protocol: TCP
+      targetPort: 3000
+    selector:
+      app: mern-backend
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"Service","metadata":{"annotations":{},"name":"frontend-lb-test","namespace":"default"},"spec":{"ports":[{"name":"http","port":80,"targetPort":8080}],"selector":{"app":"mern-frontend"},"type":"LoadBalancer"}}
+    creationTimestamp: "2026-11-17T06:56:35Z"
+    name: frontend-lb-test
+    namespace: default
+    resourceVersion: "33064"
+    uid: fe5a8409-a187-4576-9031-1bff88a9d87f
+  spec:
+    allocateLoadBalancerNodePorts: true
+    clusterIP: 10.102.149.139
+    clusterIPs:
+    - 10.102.149.139
+    externalTrafficPolicy: Cluster
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: http
+      nodePort: 32506
+      port: 80
+      protocol: TCP
+      targetPort: 8080
+    selector:
+      app: mern-frontend
+    sessionAffinity: None
+    type: LoadBalancer
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    creationTimestamp: "2026-10-24T08:05:15Z"
+    labels:
+      component: apiserver
+      provider: kubernetes
+    name: kubernetes
+    namespace: default
+    resourceVersion: "208"
+    uid: 8de7ca66-acd9-45db-a03f-a8faf96deeeb
+  spec:
+    clusterIP: 10.96.0.1
+    clusterIPs:
+    - 10.96.0.1
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: https
+      port: 443
+      protocol: TCP
+      targetPort: 6443
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: mern-app
+      meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-10-29T07:23:42Z"
+    labels:
+      app.kubernetes.io/managed-by: Helm
+    name: mern-frontend-service
+    namespace: default
+    resourceVersion: "28662"
+    uid: 0de9e5aa-2fa9-4e28-814e-b9f1f97ed4c9
+  spec:
+    clusterIP: 10.101.63.113
+    clusterIPs:
+    - 10.101.63.113
+    externalTrafficPolicy: Cluster
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - nodePort: 30080
+      port: 80
+      protocol: TCP
+      targetPort: 8080
+    selector:
+      app: mern-frontend
+    sessionAffinity: None
+    type: NodePort
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: mern-app
+      meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-10-29T07:23:42Z"
+    labels:
+      app.kubernetes.io/managed-by: Helm
+    name: mongo-service
+    namespace: default
+    resourceVersion: "28666"
+    uid: d718e477-6a63-45cc-9850-0cda1a9543aa
+  spec:
+    clusterIP: 10.101.133.77
+    clusterIPs:
+    - 10.101.133.77
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - port: 27017
+      protocol: TCP
+      targetPort: 27017
+    selector:
+      app: mongodb
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      prometheus.io/port: "9153"
+      prometheus.io/scrape: "true"
+    creationTimestamp: "2026-10-24T08:05:16Z"
+    labels:
+      k8s-app: kube-dns
+      kubernetes.io/cluster-service: "true"
+      kubernetes.io/name: CoreDNS
+    name: kube-dns
+    namespace: kube-system
+    resourceVersion: "238"
+    uid: a3e9768a-94ec-4a3a-b81f-dc2d2096f17a
+  spec:
+    clusterIP: 10.96.0.10
+    clusterIPs:
+    - 10.96.0.10
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: dns
+      port: 53
+      protocol: UDP
+      targetPort: 53
+    - name: dns-tcp
+      port: 53
+      protocol: TCP
+      targetPort: 53
+    - name: metrics
+      port: 9153
+      protocol: TCP
+      targetPort: 9153
+    selector:
+      k8s-app: kube-dns
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: metrics-server
+      meta.helm.sh/release-namespace: kube-system
+    creationTimestamp: "2026-11-17T07:23:12Z"
+    labels:
+      app.kubernetes.io/instance: metrics-server
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: metrics-server
+      app.kubernetes.io/version: 0.9.0
+      helm.sh/chart: metrics-server-3.14.0
+    name: metrics-server
+    namespace: kube-system
+    resourceVersion: "35154"
+    uid: 1ce913a6-02aa-4ff6-94ce-f3f43828d473
+  spec:
+    clusterIP: 10.101.243.151
+    clusterIPs:
+    - 10.101.243.151
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - appProtocol: https
+      name: https
+      port: 443
+      protocol: TCP
+      targetPort: https
+    selector:
+      app.kubernetes.io/instance: metrics-server
+      app.kubernetes.io/name: metrics-server
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: grafana
+      meta.helm.sh/release-namespace: monitoring
+    creationTimestamp: "2026-11-25T06:58:00Z"
+    labels:
+      app.kubernetes.io/instance: grafana
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: grafana
+      app.kubernetes.io/version: 12.3.1
+      helm.sh/chart: grafana-10.5.15
+    name: grafana
+    namespace: monitoring
+    resourceVersion: "65081"
+    uid: 1c001534-fe56-4425-a54c-f85a396642fe
+  spec:
+    clusterIP: 10.108.88.169
+    clusterIPs:
+    - 10.108.88.169
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: service
+      port: 80
+      protocol: TCP
+      targetPort: grafana
+    selector:
+      app.kubernetes.io/instance: grafana
+      app.kubernetes.io/name: grafana
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: prometheus
+      meta.helm.sh/release-namespace: monitoring
+      prometheus.io/scrape: "true"
+    creationTimestamp: "2026-11-20T08:01:00Z"
+    labels:
+      app.kubernetes.io/component: metrics
+      app.kubernetes.io/instance: prometheus
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: kube-state-metrics
+      app.kubernetes.io/part-of: kube-state-metrics
+      app.kubernetes.io/version: 2.20.0
+      helm.sh/chart: kube-state-metrics-9.0.1
+    name: prometheus-kube-state-metrics
+    namespace: monitoring
+    resourceVersion: "61178"
+    uid: 28aedd40-e0d7-4ce9-a8a1-b5a693f7ddbc
+  spec:
+    clusterIP: 10.107.218.25
+    clusterIPs:
+    - 10.107.218.25
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: http
+      port: 8080
+      protocol: TCP
+      targetPort: http
+    selector:
+      app.kubernetes.io/instance: prometheus
+      app.kubernetes.io/name: kube-state-metrics
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: prometheus
+      meta.helm.sh/release-namespace: monitoring
+      prometheus.io/scrape: "true"
+    creationTimestamp: "2026-11-20T08:01:00Z"
+    labels:
+      app.kubernetes.io/component: metrics
+      app.kubernetes.io/instance: prometheus
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: prometheus-node-exporter
+      app.kubernetes.io/part-of: prometheus-node-exporter
+      app.kubernetes.io/version: 1.12.1
+      helm.sh/chart: prometheus-node-exporter-5.1.0
+    name: prometheus-prometheus-node-exporter
+    namespace: monitoring
+    resourceVersion: "61181"
+    uid: 3a8c31f1-c2e2-4ac1-8f0d-2ac9aa12a8e2
+  spec:
+    clusterIP: 10.99.5.205
+    clusterIPs:
+    - 10.99.5.205
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: metrics
+      port: 9100
+      protocol: TCP
+      targetPort: 9100
+    selector:
+      app.kubernetes.io/instance: prometheus
+      app.kubernetes.io/name: prometheus-node-exporter
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: prometheus
+      meta.helm.sh/release-namespace: monitoring
+    creationTimestamp: "2026-11-20T08:01:00Z"
+    labels:
+      app.kubernetes.io/component: server
+      app.kubernetes.io/instance: prometheus
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: prometheus
+      app.kubernetes.io/part-of: prometheus
+      app.kubernetes.io/version: v3.16.0
+      helm.sh/chart: prometheus-29.47.2
+    name: prometheus-server
+    namespace: monitoring
+    resourceVersion: "61182"
+    uid: 3fc358c9-fa5f-4594-a38b-9c1b3899c84a
+  spec:
+    clusterIP: 10.101.131.120
+    clusterIPs:
+    - 10.101.131.120
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: 9090
+    selector:
+      app.kubernetes.io/component: server
+      app.kubernetes.io/instance: prometheus
+      app.kubernetes.io/name: prometheus
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"Service","metadata":{"annotations":{},"name":"mongo-headless","namespace":"stateful-demo"},"spec":{"clusterIP":"None","ports":[{"name":"mongo","port":27017,"targetPort":27017}],"selector":{"app":"mongo"}}}
+    creationTimestamp: "2026-12-03T06:25:42Z"
+    name: mongo-headless
+    namespace: stateful-demo
+    resourceVersion: "127155"
+    uid: f61f3de9-ae67-4a50-8b64-d7112c0a6e3f
+  spec:
+    clusterIP: None
+    clusterIPs:
+    - None
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: mongo
+      port: 27017
+      protocol: TCP
+      targetPort: 27017
+    selector:
+      app: mongo
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"Service","metadata":{"annotations":{},"name":"traefik","namespace":"traefik"},"spec":{"ports":[{"name":"web","nodePort":30081,"port":80,"targetPort":"web"}],"selector":{"app":"traefik"},"type":"NodePort"}}
+    creationTimestamp: "2026-10-28T05:58:18Z"
+    name: traefik
+    namespace: traefik
+    resourceVersion: "19956"
+    uid: 7cc90af8-d98c-40d8-9ba3-9aad47d4c1aa
+  spec:
+    clusterIP: 10.97.47.12
+    clusterIPs:
+    - 10.97.47.12
+    externalTrafficPolicy: Cluster
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: web
+      nodePort: 30081
+      port: 80
+      protocol: TCP
+      targetPort: web
+    selector:
+      app: traefik
+    sessionAffinity: None
+    type: NodePort
+  status:
+    loadBalancer: {}
+kind: List
+metadata:
+  resourceVersion: ""

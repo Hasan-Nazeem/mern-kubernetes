@@ -16,3 +16,6 @@ package.json.bak
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log* 
+# Sensitive backups and credentials
+backups/**/secrets.yaml
+grafana-smtp-values.yaml

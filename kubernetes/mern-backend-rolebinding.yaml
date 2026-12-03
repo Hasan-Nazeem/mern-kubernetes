@@ -1,0 +1,18 @@
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+
+metadata:
+  name: mern-backend-pod-reader-binding
+  namespace: default
+
+subjects:
+  - kind: ServiceAccount
+    name: mern-backend-sa
+    namespace: default
+
+roleRef:
+  kind: Role
+  name: mern-backend-pod-reader
+  apiGroup: rbac.authorization.k8s.io
+

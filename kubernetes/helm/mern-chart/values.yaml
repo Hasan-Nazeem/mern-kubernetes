@@ -1,0 +1,63 @@
+frontend:
+  replicaCount: 3
+  image: 239155901548.dkr.ecr.ap-south-1.amazonaws.com/frontend
+  tag: "28"
+  containerPort: 8080
+  servicePort: 80
+  serviceType: NodePort
+  nodePort: 30080
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 128Mi
+
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 50
+
+backend:
+  replicaCount: 1
+  image: 239155901548.dkr.ecr.ap-south-1.amazonaws.com/backend
+  tag: "28"
+  containerPort: 3000
+  servicePort: 3000
+  mongoUri: "mongodb://mongo-service:27017/mern_ecommerce"
+  secretName: mern-backend-secrets
+  secretKey: JWT_SECRET
+  baseApiUrl: api
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi
+
+mongodb:
+  image: mongo:7
+  containerPort: 27017
+  servicePort: 27017
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  persistence:
+    size: 2Gi
+    storageClassName: manual
+    hostPath: /mnt/mern-mongodb
+
+imagePullSecrets:
+  - name: ecr-secret
+
+ingress:
+  enabled: true
+  className: traefik
+  entrypoint: web

@@ -1,0 +1,96 @@
+apiVersion: v1
+items:
+- apiVersion: networking.k8s.io/v1
+  kind: Ingress
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: mern-app
+      meta.helm.sh/release-namespace: default
+      traefik.ingress.kubernetes.io/router.entrypoints: web
+    creationTimestamp: "2026-10-29T07:23:42Z"
+    generation: 1
+    labels:
+      app.kubernetes.io/managed-by: Helm
+    name: mern-ingress
+    namespace: default
+    resourceVersion: "28680"
+    uid: ec7f6292-bd18-446e-81c0-afd317f8da07
+  spec:
+    ingressClassName: traefik
+    rules:
+    - http:
+        paths:
+        - backend:
+            service:
+              name: backend-service
+              port:
+                number: 3000
+          path: /api
+          pathType: Prefix
+        - backend:
+            service:
+              name: mern-frontend-service
+              port:
+                number: 80
+          path: /
+          pathType: Prefix
+  status:
+    loadBalancer: {}
+- apiVersion: networking.k8s.io/v1
+  kind: Ingress
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{"traefik.ingress.kubernetes.io/router.entrypoints":"grafana"},"name":"grafana","namespace":"monitoring"},"spec":{"ingressClassName":"traefik","rules":[{"http":{"paths":[{"backend":{"service":{"name":"grafana","port":{"number":80}}},"path":"/","pathType":"Prefix"}]}}]}}
+      traefik.ingress.kubernetes.io/router.entrypoints: grafana
+    creationTimestamp: "2026-11-25T07:12:10Z"
+    generation: 1
+    name: grafana
+    namespace: monitoring
+    resourceVersion: "66256"
+    uid: 14f1762c-d803-47fe-9c0a-f37575f50318
+  spec:
+    ingressClassName: traefik
+    rules:
+    - http:
+        paths:
+        - backend:
+            service:
+              name: grafana
+              port:
+                number: 80
+          path: /
+          pathType: Prefix
+  status:
+    loadBalancer: {}
+- apiVersion: networking.k8s.io/v1
+  kind: Ingress
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{"traefik.ingress.kubernetes.io/router.middlewares":"monitoring-prometheus-auth@kubernetescrd"},"name":"prometheus","namespace":"monitoring"},"spec":{"ingressClassName":"traefik","rules":[{"host":"prometheus.65.1.248.194.nip.io","http":{"paths":[{"backend":{"service":{"name":"prometheus-server","port":{"number":80}}},"path":"/","pathType":"Prefix"}]}}]}}
+      traefik.ingress.kubernetes.io/router.middlewares: monitoring-prometheus-auth@kubernetescrd
+    creationTimestamp: "2026-11-25T06:29:55Z"
+    generation: 2
+    name: prometheus
+    namespace: monitoring
+    resourceVersion: "64514"
+    uid: 538ca32a-6ba2-4048-9a72-c0b7f6f7277c
+  spec:
+    ingressClassName: traefik
+    rules:
+    - host: prometheus.65.1.248.194.nip.io
+      http:
+        paths:
+        - backend:
+            service:
+              name: prometheus-server
+              port:
+                number: 80
+          path: /
+          pathType: Prefix
+  status:
+    loadBalancer: {}
+kind: List
+metadata:
+  resourceVersion: ""

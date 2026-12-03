@@ -1,0 +1,17 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: timezone-cronjob
+spec:
+  schedule: "0 2 * * *"
+  timeZone: "Asia/Kolkata"
+
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: timezone-container
+              image: busybox:1.36
+              command: ["sh", "-c", "echo 'Scheduled task executed'; date"]
+          restartPolicy: Never

@@ -1,0 +1,11 @@
+apiVersion: v1
+data:
+  app: mern-demo
+  environment: testing
+kind: ConfigMap
+metadata:
+  creationTimestamp: "2026-12-03T11:16:17Z"
+  name: demo-config
+  namespace: backup-restore-demo
+  resourceVersion: "149461"
+  uid: 5c3afdb9-ea54-419f-a410-32a2efbd4472

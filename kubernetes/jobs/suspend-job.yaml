@@ -1,0 +1,13 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: suspend-job
+spec:
+  suspend: false
+  template:
+    spec:
+      containers:
+        - name: suspend-container
+          image: busybox:1.36
+          command: ["sh", "-c", "echo 'Job started'; sleep 30; echo 'Job completed'"]
+      restartPolicy: Never

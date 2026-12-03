@@ -1,0 +1,1043 @@
+apiVersion: v1
+items:
+- apiVersion: v1
+  data:
+    nginx.conf: |
+      events {}
+
+      http {
+          include /etc/nginx/mime.types;
+          default_type application/octet-stream;
+
+          server {
+              listen 8080;
+              server_name _;
+              root /usr/share/nginx/html;
+              index index.html;
+
+              location = /health {
+                  access_log off;
+                  default_type text/plain;
+                  return 200 "ok";
+              }
+
+              location /api/ {
+                  proxy_pass http://backend-service:3000;
+                  proxy_http_version 1.1;
+                  proxy_set_header Host $host;
+                  proxy_set_header X-Real-IP $remote_addr;
+                  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                  proxy_set_header X-Forwarded-Proto $scheme;
+              }
+
+              location / {
+                  try_files $uri $uri/ /index.html;
+              }
+          }
+      }
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","data":{"nginx.conf":"events {}\n\nhttp {\n    include /etc/nginx/mime.types;\n    default_type application/octet-stream;\n\n    server {\n        listen 8080;\n        server_name _;\n\n        root /usr/share/nginx/html;\n        index index.html;\n\n        location /api/ {\n            proxy_pass http://backend-service:3000;\n            proxy_http_version 1.1;\n            proxy_set_header Host $host;\n            proxy_set_header X-Real-IP $remote_addr;\n            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n            proxy_set_header X-Forwarded-Proto $scheme;\n        }\n\n        location / {\n            try_files $uri $uri/ /index.html;\n        }\n    }\n}\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"frontend-nginx-config","namespace":"default"}}
+      meta.helm.sh/release-name: mern-app
+      meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-10-26T07:25:31Z"
+    labels:
+      app.kubernetes.io/managed-by: Helm
+    name: frontend-nginx-config
+    namespace: default
+    resourceVersion: "109282"
+    uid: 0548b77c-06c9-482f-ada0-1f1f96d3f2ff
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIDBTCCAe2gAwIBAgIIbjAt1b7CrQowDQYJKoZIhvcNAQELBQAwFTETMBEGA1UE
+      AxMKa3ViZXJuZXRlczAeFw0yNjEwMjQwODAwMDBaFw0zNjEwMjEwODA1MDBaMBUx
+      EzARBgNVBAMTCmt1YmVybmV0ZXMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+      AoIBAQC4G5JQ5WuOAtCm7D8G5/Uqn7zBIh/YT24e2gUuWJrRrypTWhzq5jvmNgOJ
+      Igfswg77qMHqM4Akyshs5bhilr9OBqj197QosUi97vEPUeRX4dTPguDvbq9yoyFj
+      bwSczC4QvIji0SMkxtl3QhFY1Cvp6Az1IMUk1+I35rv20/KXu8Vmym7qoQC2ejag
+      On/IPl22NHIle0tkeg9oIFlurR87YNG+JGN2AiOt8JFxG0GmuuRBk3pUlc28K9g6
+      ect8b8a/I/dSNjHYkspWxYgDMSDQgLcTuEayYArpTcKL8Fq3VmXXmyWidU9+9Zde
+      PqpFszQSjFG8WUCyS77TFRmykfubAgMBAAGjWTBXMA4GA1UdDwEB/wQEAwICpDAP
+      BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBTX7XaMZ/ooOrTOktRGxVkalyzyXjAV
+      BgNVHREEDjAMggprdWJlcm5ldGVzMA0GCSqGSIb3DQEBCwUAA4IBAQCDAcBxBY0b
+      ZDbN8IEbrsv/80pKNbR3lXL3fH+2G+g4Sua150GPDPsAtmihd+goH8X0brT+wLKp
+      VNUaRR/44e7ECk4ZMrlDk4LrGoj9890vFT0X7D0+0y7MU+mVY3lGeCM46ywvsnd8
+      xge5RR53sZZ4aCdOZMNK7cDkq0LKwcdGLnU8wYqmTPTcApx5zblM7PHG4LCAkRF2
+      PbNwKHePCTL5NuH+Ze3osr3qSxViJo295Y6LgCFWYkBgeZvuxPNBm2fOoeTRrJJj
+      MhTc+gvOB7dLJ9DueSEx0m0DVwa8nXrYk7WaXRml57d4eOcWWutARIi0MbLkTA+V
+      JvTftttbugh0
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-10-24T08:05:23Z"
+    name: kube-root-ca.crt
+    namespace: default
+    resourceVersion: "327"
+    uid: e0034bdf-c49a-4aa1-9a48-ab077c7fde18
+- apiVersion: v1
+  data:
+    cni-conf.json: |
+      {
+        "name": "cbr0",
+        "cniVersion": "1.0.0",
+        "plugins": [
+          {
+            "type": "flannel",
+            "delegate": {
+              "hairpinMode": true,
+              "isDefaultGateway": true
+            }
+          },
+          {
+            "type": "portmap",
+            "capabilities": {
+              "portMappings": true
+            }
+          }
+        ]
+      }
+    net-conf.json: |
+      {
+        "Network": "10.244.0.0/16",
+        "EnableNFTables": false,
+        "Backend": {
+          "Type": "vxlan"
+        }
+      }
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","data":{"cni-conf.json":"{\n  \"name\": \"cbr0\",\n  \"cniVersion\": \"1.0.0\",\n  \"plugins\": [\n    {\n      \"type\": \"flannel\",\n      \"delegate\": {\n        \"hairpinMode\": true,\n        \"isDefaultGateway\": true\n      }\n    },\n    {\n      \"type\": \"portmap\",\n      \"capabilities\": {\n        \"portMappings\": true\n      }\n    }\n  ]\n}\n","net-conf.json":"{\n  \"Network\": \"10.244.0.0/16\",\n  \"EnableNFTables\": false,\n  \"Backend\": {\n    \"Type\": \"vxlan\"\n  }\n}\n"},"kind":"ConfigMap","metadata":{"annotations":{},"labels":{"app":"flannel","k8s-app":"flannel","tier":"node"},"name":"kube-flannel-cfg","namespace":"kube-flannel"}}
+    creationTimestamp: "2026-10-24T08:06:30Z"
+    labels:
+      app: flannel
+      k8s-app: flannel
+      tier: node
+    name: kube-flannel-cfg
+    namespace: kube-flannel
+    resourceVersion: "462"
+    uid: d54b0d06-3926-44bc-8a19-95225c830d98
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIDBTCCAe2gAwIBAgIIbjAt1b7CrQowDQYJKoZIhvcNAQELBQAwFTETMBEGA1UE
+      AxMKa3ViZXJuZXRlczAeFw0yNjEwMjQwODAwMDBaFw0zNjEwMjEwODA1MDBaMBUx
+      EzARBgNVBAMTCmt1YmVybmV0ZXMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+      AoIBAQC4G5JQ5WuOAtCm7D8G5/Uqn7zBIh/YT24e2gUuWJrRrypTWhzq5jvmNgOJ
+      Igfswg77qMHqM4Akyshs5bhilr9OBqj197QosUi97vEPUeRX4dTPguDvbq9yoyFj
+      bwSczC4QvIji0SMkxtl3QhFY1Cvp6Az1IMUk1+I35rv20/KXu8Vmym7qoQC2ejag
+      On/IPl22NHIle0tkeg9oIFlurR87YNG+JGN2AiOt8JFxG0GmuuRBk3pUlc28K9g6
+      ect8b8a/I/dSNjHYkspWxYgDMSDQgLcTuEayYArpTcKL8Fq3VmXXmyWidU9+9Zde
+      PqpFszQSjFG8WUCyS77TFRmykfubAgMBAAGjWTBXMA4GA1UdDwEB/wQEAwICpDAP
+      BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBTX7XaMZ/ooOrTOktRGxVkalyzyXjAV
+      BgNVHREEDjAMggprdWJlcm5ldGVzMA0GCSqGSIb3DQEBCwUAA4IBAQCDAcBxBY0b
+      ZDbN8IEbrsv/80pKNbR3lXL3fH+2G+g4Sua150GPDPsAtmihd+goH8X0brT+wLKp
+      VNUaRR/44e7ECk4ZMrlDk4LrGoj9890vFT0X7D0+0y7MU+mVY3lGeCM46ywvsnd8
+      xge5RR53sZZ4aCdOZMNK7cDkq0LKwcdGLnU8wYqmTPTcApx5zblM7PHG4LCAkRF2
+      PbNwKHePCTL5NuH+Ze3osr3qSxViJo295Y6LgCFWYkBgeZvuxPNBm2fOoeTRrJJj
+      MhTc+gvOB7dLJ9DueSEx0m0DVwa8nXrYk7WaXRml57d4eOcWWutARIi0MbLkTA+V
+      JvTftttbugh0
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-10-24T08:06:30Z"
+    name: kube-root-ca.crt
+    namespace: kube-flannel
+    resourceVersion: "458"
+    uid: c625200b-1ad4-41dd-a4df-86c35b6f6f6d
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIDBTCCAe2gAwIBAgIIbjAt1b7CrQowDQYJKoZIhvcNAQELBQAwFTETMBEGA1UE
+      AxMKa3ViZXJuZXRlczAeFw0yNjEwMjQwODAwMDBaFw0zNjEwMjEwODA1MDBaMBUx
+      EzARBgNVBAMTCmt1YmVybmV0ZXMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+      AoIBAQC4G5JQ5WuOAtCm7D8G5/Uqn7zBIh/YT24e2gUuWJrRrypTWhzq5jvmNgOJ
+      Igfswg77qMHqM4Akyshs5bhilr9OBqj197QosUi97vEPUeRX4dTPguDvbq9yoyFj
+      bwSczC4QvIji0SMkxtl3QhFY1Cvp6Az1IMUk1+I35rv20/KXu8Vmym7qoQC2ejag
+      On/IPl22NHIle0tkeg9oIFlurR87YNG+JGN2AiOt8JFxG0GmuuRBk3pUlc28K9g6
+      ect8b8a/I/dSNjHYkspWxYgDMSDQgLcTuEayYArpTcKL8Fq3VmXXmyWidU9+9Zde
+      PqpFszQSjFG8WUCyS77TFRmykfubAgMBAAGjWTBXMA4GA1UdDwEB/wQEAwICpDAP
+      BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBTX7XaMZ/ooOrTOktRGxVkalyzyXjAV
+      BgNVHREEDjAMggprdWJlcm5ldGVzMA0GCSqGSIb3DQEBCwUAA4IBAQCDAcBxBY0b
+      ZDbN8IEbrsv/80pKNbR3lXL3fH+2G+g4Sua150GPDPsAtmihd+goH8X0brT+wLKp
+      VNUaRR/44e7ECk4ZMrlDk4LrGoj9890vFT0X7D0+0y7MU+mVY3lGeCM46ywvsnd8
+      xge5RR53sZZ4aCdOZMNK7cDkq0LKwcdGLnU8wYqmTPTcApx5zblM7PHG4LCAkRF2
+      PbNwKHePCTL5NuH+Ze3osr3qSxViJo295Y6LgCFWYkBgeZvuxPNBm2fOoeTRrJJj
+      MhTc+gvOB7dLJ9DueSEx0m0DVwa8nXrYk7WaXRml57d4eOcWWutARIi0MbLkTA+V
+      JvTftttbugh0
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-10-24T08:05:23Z"
+    name: kube-root-ca.crt
+    namespace: kube-node-lease
+    resourceVersion: "328"
+    uid: 48c1e215-5103-43c0-8bf6-d6b3b378e472
+- apiVersion: v1
+  data:
+    kubeconfig: |
+      apiVersion: v1
+      clusters:
+      - cluster:
+          certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURCVENDQWUyZ0F3SUJBZ0lJYmpBdDFiN0NyUW93RFFZSktvWklodmNOQVFFTEJRQXdGVEVUTUJFR0ExVUUKQXhNS2EzVmlaWEp1WlhSbGN6QWVGdzB5TmpFd01qUXdPREF3TURCYUZ3MHpOakV3TWpFd09EQTFNREJhTUJVeApFekFSQmdOVkJBTVRDbXQxWW1WeWJtVjBaWE13Z2dFaU1BMEdDU3FHU0liM0RRRUJBUVVBQTRJQkR3QXdnZ0VLCkFvSUJBUUM0RzVKUTVXdU9BdENtN0Q4RzUvVXFuN3pCSWgvWVQyNGUyZ1V1V0pyUnJ5cFRXaHpxNWp2bU5nT0oKSWdmc3dnNzdxTUhxTTRBa3lzaHM1YmhpbHI5T0JxajE5N1Fvc1VpOTd2RVBVZVJYNGRUUGd1RHZicTl5b3lGagpid1NjekM0UXZJamkwU01reHRsM1FoRlkxQ3ZwNkF6MUlNVWsxK0kzNXJ2MjAvS1h1OFZteW03cW9RQzJlamFnCk9uL0lQbDIyTkhJbGUwdGtlZzlvSUZsdXJSODdZTkcrSkdOMkFpT3Q4SkZ4RzBHbXV1UkJrM3BVbGMyOEs5ZzYKZWN0OGI4YS9JL2RTTmpIWWtzcFd4WWdETVNEUWdMY1R1RWF5WUFycFRjS0w4RnEzVm1YWG15V2lkVTkrOVpkZQpQcXBGc3pRU2pGRzhXVUN5Uzc3VEZSbXlrZnViQWdNQkFBR2pXVEJYTUE0R0ExVWREd0VCL3dRRUF3SUNwREFQCkJnTlZIUk1CQWY4RUJUQURBUUgvTUIwR0ExVWREZ1FXQkJUWDdYYU1aL29vT3JUT2t0Ukd4VmthbHl6eVhqQVYKQmdOVkhSRUVEakFNZ2dwcmRXSmxjbTVsZEdWek1BMEdDU3FHU0liM0RRRUJDd1VBQTRJQkFRQ0RBY0J4QlkwYgpaRGJOOElFYnJzdi84MHBLTmJSM2xYTDNmSCsyRytnNFN1YTE1MEdQRFBzQXRtaWhkK2dvSDhYMGJyVCt3TEtwClZOVWFSUi80NGU3RUNrNFpNcmxEazRMckdvajk4OTB2RlQwWDdEMCsweTdNVSttVlkzbEdlQ000Nnl3dnNuZDgKeGdlNVJSNTNzWlo0YUNkT1pNTks3Y0RrcTBMS3djZEdMblU4d1lxbVRQVGNBcHg1emJsTTdQSEc0TENBa1JGMgpQYk53S0hlUENUTDVOdUgrWmUzb3NyM3FTeFZpSm8yOTVZNkxnQ0ZXWWtCZ2VadnV4UE5CbTJmT29lVFJySkpqCk1oVGMrZ3ZPQjdkTEo5RHVlU0V4MG0wRFZ3YThuWHJZazdXYVhSbWw1N2Q0ZU9jV1d1dEFSSWkwTWJMa1RBK1YKSnZUZnR0dGJ1Z2gwCi0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+          server: https://172.31.8.250:6443
+        name: ""
+      contexts: null
+      current-context: ""
+      kind: Config
+      users: null
+  kind: ConfigMap
+  metadata:
+    creationTimestamp: "2026-10-24T08:05:15Z"
+    name: cluster-info
+    namespace: kube-public
+    resourceVersion: "903"
+    uid: f9db778b-588b-4c3f-b0be-5c8d8f9a650f
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIDBTCCAe2gAwIBAgIIbjAt1b7CrQowDQYJKoZIhvcNAQELBQAwFTETMBEGA1UE
+      AxMKa3ViZXJuZXRlczAeFw0yNjEwMjQwODAwMDBaFw0zNjEwMjEwODA1MDBaMBUx
+      EzARBgNVBAMTCmt1YmVybmV0ZXMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+      AoIBAQC4G5JQ5WuOAtCm7D8G5/Uqn7zBIh/YT24e2gUuWJrRrypTWhzq5jvmNgOJ
+      Igfswg77qMHqM4Akyshs5bhilr9OBqj197QosUi97vEPUeRX4dTPguDvbq9yoyFj
+      bwSczC4QvIji0SMkxtl3QhFY1Cvp6Az1IMUk1+I35rv20/KXu8Vmym7qoQC2ejag
+      On/IPl22NHIle0tkeg9oIFlurR87YNG+JGN2AiOt8JFxG0GmuuRBk3pUlc28K9g6
+      ect8b8a/I/dSNjHYkspWxYgDMSDQgLcTuEayYArpTcKL8Fq3VmXXmyWidU9+9Zde
+      PqpFszQSjFG8WUCyS77TFRmykfubAgMBAAGjWTBXMA4GA1UdDwEB/wQEAwICpDAP
+      BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBTX7XaMZ/ooOrTOktRGxVkalyzyXjAV
+      BgNVHREEDjAMggprdWJlcm5ldGVzMA0GCSqGSIb3DQEBCwUAA4IBAQCDAcBxBY0b
+      ZDbN8IEbrsv/80pKNbR3lXL3fH+2G+g4Sua150GPDPsAtmihd+goH8X0brT+wLKp
+      VNUaRR/44e7ECk4ZMrlDk4LrGoj9890vFT0X7D0+0y7MU+mVY3lGeCM46ywvsnd8
+      xge5RR53sZZ4aCdOZMNK7cDkq0LKwcdGLnU8wYqmTPTcApx5zblM7PHG4LCAkRF2
+      PbNwKHePCTL5NuH+Ze3osr3qSxViJo295Y6LgCFWYkBgeZvuxPNBm2fOoeTRrJJj
+      MhTc+gvOB7dLJ9DueSEx0m0DVwa8nXrYk7WaXRml57d4eOcWWutARIi0MbLkTA+V
+      JvTftttbugh0
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-10-24T08:05:23Z"
+    name: kube-root-ca.crt
+    namespace: kube-public
+    resourceVersion: "325"
+    uid: 9108df7e-a07d-40cb-ab90-93f2470cc298
+- apiVersion: v1
+  data:
+    Corefile: |
+      .:53 {
+          errors
+          health {
+             lameduck 5s
+          }
+          ready
+          kubernetes cluster.local in-addr.arpa ip6.arpa {
+             pods insecure
+             fallthrough in-addr.arpa ip6.arpa
+             ttl 30
+          }
+          prometheus :9153
+          forward . /etc/resolv.conf {
+             max_concurrent 1000
+          }
+          cache 30 {
+             disable success cluster.local
+             disable denial cluster.local
+          }
+          loop
+          reload
+          loadbalance
+      }
+  kind: ConfigMap
+  metadata:
+    creationTimestamp: "2026-10-24T08:05:15Z"
+    name: coredns
+    namespace: kube-system
+    resourceVersion: "229"
+    uid: 7ae0b677-33d2-4972-9024-d65ebc7109e3
+- apiVersion: v1
+  data:
+    client-ca-file: |
+      -----BEGIN CERTIFICATE-----
+      MIIDBTCCAe2gAwIBAgIIbjAt1b7CrQowDQYJKoZIhvcNAQELBQAwFTETMBEGA1UE
+      AxMKa3ViZXJuZXRlczAeFw0yNjEwMjQwODAwMDBaFw0zNjEwMjEwODA1MDBaMBUx
+      EzARBgNVBAMTCmt1YmVybmV0ZXMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+      AoIBAQC4G5JQ5WuOAtCm7D8G5/Uqn7zBIh/YT24e2gUuWJrRrypTWhzq5jvmNgOJ
+      Igfswg77qMHqM4Akyshs5bhilr9OBqj197QosUi97vEPUeRX4dTPguDvbq9yoyFj
+      bwSczC4QvIji0SMkxtl3QhFY1Cvp6Az1IMUk1+I35rv20/KXu8Vmym7qoQC2ejag
+      On/IPl22NHIle0tkeg9oIFlurR87YNG+JGN2AiOt8JFxG0GmuuRBk3pUlc28K9g6
+      ect8b8a/I/dSNjHYkspWxYgDMSDQgLcTuEayYArpTcKL8Fq3VmXXmyWidU9+9Zde
+      PqpFszQSjFG8WUCyS77TFRmykfubAgMBAAGjWTBXMA4GA1UdDwEB/wQEAwICpDAP
+      BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBTX7XaMZ/ooOrTOktRGxVkalyzyXjAV
+      BgNVHREEDjAMggprdWJlcm5ldGVzMA0GCSqGSIb3DQEBCwUAA4IBAQCDAcBxBY0b
+      ZDbN8IEbrsv/80pKNbR3lXL3fH+2G+g4Sua150GPDPsAtmihd+goH8X0brT+wLKp
+      VNUaRR/44e7ECk4ZMrlDk4LrGoj9890vFT0X7D0+0y7MU+mVY3lGeCM46ywvsnd8
+      xge5RR53sZZ4aCdOZMNK7cDkq0LKwcdGLnU8wYqmTPTcApx5zblM7PHG4LCAkRF2
+      PbNwKHePCTL5NuH+Ze3osr3qSxViJo295Y6LgCFWYkBgeZvuxPNBm2fOoeTRrJJj
+      MhTc+gvOB7dLJ9DueSEx0m0DVwa8nXrYk7WaXRml57d4eOcWWutARIi0MbLkTA+V
+      JvTftttbugh0
+      -----END CERTIFICATE-----
+    requestheader-allowed-names: '["front-proxy-client"]'
+    requestheader-client-ca-file: |
+      -----BEGIN CERTIFICATE-----
+      MIIDETCCAfmgAwIBAgIIK2bZqesBsqAwDQYJKoZIhvcNAQELBQAwGTEXMBUGA1UE
+      AxMOZnJvbnQtcHJveHktY2EwHhcNMjYxMDI0MDgwMDAwWhcNMzYxMDIxMDgwNTAw
+      WjAZMRcwFQYDVQQDEw5mcm9udC1wcm94eS1jYTCCASIwDQYJKoZIhvcNAQEBBQAD
+      ggEPADCCAQoCggEBAPDx+Pf0p5cwNrI7e2CxHH5n+MQeHqyGxnoWJc3nyu0cFdcz
+      P+wBzSV41V8CV86G1qVC+OWAyItnU8JneioQhSL11sKmV7kLo6Px+WhOSKeEVqp9
+      Dgx+cvFwMlhip7uEl3PDE91htgI/dsOsMqegspJrgdcflZJd9K3M+Vqqh5VrTN26
+      L8sIxbF2ijnEu42bYFBSL3vq2+jKSj6MhSYDhlSfgl92N6oaWjbB2+107Xc8gsSQ
+      rA7PMcnXvU1/qCBY/x9zLerE3vdl7dS+4Y6YFCIhZNUM6hCustKyUimFaGwINx2L
+      LuKscsY2Dy1lU+3yN9LsPpzWaZ5S15pSRvgj2/kCAwEAAaNdMFswDgYDVR0PAQH/
+      BAQDAgKkMA8GA1UdEwEB/wQFMAMBAf8wHQYDVR0OBBYEFHNaSKvYLHeyOnsrBiUQ
+      3aJxZcTDMBkGA1UdEQQSMBCCDmZyb250LXByb3h5LWNhMA0GCSqGSIb3DQEBCwUA
+      A4IBAQCd3zuwY4Uo/hUBuzRdic2g858vYSVp/wMZdH694raEKoCM4aikdk/yspmG
+      LrXCpOBL4PZ5Q+6iP1st/1ntqYtaFDHHFnDhV6KRZV37SHOdoHVjXFrOxCaiUap0
+      eH+P89Lw8HfKWgXI2UkWtfqO3CDsnPumHGFAWga5YMFGGU5IxEh1fEIhpmYOAiNV
+      rKtG4C6fW36suMNUGqxrl4kRbatNFoaodbs8aYc+JIClltP6IsA1IfZ+ss8rwubd
+      0HCjqBeX93cTkutvXik2ZRIvPIMWfkGj5u/m/QZCLgHV5f032oOKbSmm3ZJFz9F4
+      F0Fj5Gff2oG9tiqD5YWJ3hg6tgZY
+      -----END CERTIFICATE-----
+    requestheader-extra-headers-prefix: '["X-Remote-Extra-"]'
+    requestheader-group-headers: '["X-Remote-Group"]'
+    requestheader-username-headers: '["X-Remote-User"]'
+  kind: ConfigMap
+  metadata:
+    creationTimestamp: "2026-10-24T08:05:13Z"
+    name: extension-apiserver-authentication
+    namespace: kube-system
+    resourceVersion: "31"
+    uid: d777a7e5-b02c-4446-81b6-129dbdd8aa44
+- apiVersion: v1
+  data:
+    since: "2026-10-24"
+  kind: ConfigMap
+  metadata:
+    creationTimestamp: "2026-10-24T08:05:13Z"
+    name: kube-apiserver-legacy-service-account-token-tracking
+    namespace: kube-system
+    resourceVersion: "25"
+    uid: a33ead78-9047-4074-a4e3-31e74e4a958c
+- apiVersion: v1
+  data:
+    config.conf: |-
+      apiVersion: kubeproxy.config.k8s.io/v1alpha1
+      bindAddress: 0.0.0.0
+      bindAddressHardFail: false
+      clientConnection:
+        acceptContentTypes: ""
+        burst: 0
+        contentType: ""
+        kubeconfig: /var/lib/kube-proxy/kubeconfig.conf
+        qps: 0
+      clusterCIDR: 10.244.0.0/16
+      configSyncPeriod: 0s
+      conntrack:
+        maxPerCore: null
+        min: null
+        tcpBeLiberal: false
+        tcpCloseWaitTimeout: null
+        tcpEstablishedTimeout: null
+        udpStreamTimeout: 0s
+        udpTimeout: 0s
+      detectLocal:
+        bridgeInterface: ""
+        interfaceNamePrefix: ""
+      detectLocalMode: ""
+      enableProfiling: false
+      healthzBindAddress: ""
+      hostnameOverride: ""
+      iptables:
+        localhostNodePorts: null
+        masqueradeAll: false
+        masqueradeBit: null
+        minSyncPeriod: 0s
+        syncPeriod: 0s
+      ipvs:
+        excludeCIDRs: null
+        minSyncPeriod: 0s
+        scheduler: ""
+        strictARP: false
+        syncPeriod: 0s
+        tcpFinTimeout: 0s
+        tcpTimeout: 0s
+        udpTimeout: 0s
+      kind: KubeProxyConfiguration
+      logging:
+        flushFrequency: 0
+        options:
+          json:
+            infoBufferSize: "0"
+          text:
+            infoBufferSize: "0"
+        verbosity: 0
+      metricsBindAddress: ""
+      mode: ""
+      nftables:
+        masqueradeAll: false
+        masqueradeBit: null
+        minSyncPeriod: 0s
+        syncPeriod: 0s
+      nodePortAddresses: null
+      oomScoreAdj: null
+      portRange: ""
+      showHiddenMetricsForVersion: ""
+      winkernel:
+        enableDSR: false
+        forwardHealthCheckVip: false
+        networkName: ""
+        rootHnsEndpointName: ""
+        sourceVip: ""
+    kubeconfig.conf: |-
+      apiVersion: v1
+      kind: Config
+      clusters:
+      - cluster:
+          certificate-authority: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          server: https://172.31.8.250:6443
+        name: default
+      contexts:
+      - context:
+          cluster: default
+          namespace: default
+          user: default
+        name: default
+      current-context: default
+      users:
+      - name: default
+        user:
+          tokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubeadm.kubernetes.io/component-config.hash: sha256:fcc8c7cc321ee9de5a618e3ac92fe99e0af56e3e422f18e11e025d58a31f9329
+    creationTimestamp: "2026-10-24T08:05:16Z"
+    labels:
+      app: kube-proxy
+    name: kube-proxy
+    namespace: kube-system
+    resourceVersion: "239"
+    uid: 5609f49e-5b59-4755-84d0-15ac0da3a40b
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIDBTCCAe2gAwIBAgIIbjAt1b7CrQowDQYJKoZIhvcNAQELBQAwFTETMBEGA1UE
+      AxMKa3ViZXJuZXRlczAeFw0yNjEwMjQwODAwMDBaFw0zNjEwMjEwODA1MDBaMBUx
+      EzARBgNVBAMTCmt1YmVybmV0ZXMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+      AoIBAQC4G5JQ5WuOAtCm7D8G5/Uqn7zBIh/YT24e2gUuWJrRrypTWhzq5jvmNgOJ
+      Igfswg77qMHqM4Akyshs5bhilr9OBqj197QosUi97vEPUeRX4dTPguDvbq9yoyFj
+      bwSczC4QvIji0SMkxtl3QhFY1Cvp6Az1IMUk1+I35rv20/KXu8Vmym7qoQC2ejag
+      On/IPl22NHIle0tkeg9oIFlurR87YNG+JGN2AiOt8JFxG0GmuuRBk3pUlc28K9g6
+      ect8b8a/I/dSNjHYkspWxYgDMSDQgLcTuEayYArpTcKL8Fq3VmXXmyWidU9+9Zde
+      PqpFszQSjFG8WUCyS77TFRmykfubAgMBAAGjWTBXMA4GA1UdDwEB/wQEAwICpDAP
+      BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBTX7XaMZ/ooOrTOktRGxVkalyzyXjAV
+      BgNVHREEDjAMggprdWJlcm5ldGVzMA0GCSqGSIb3DQEBCwUAA4IBAQCDAcBxBY0b
+      ZDbN8IEbrsv/80pKNbR3lXL3fH+2G+g4Sua150GPDPsAtmihd+goH8X0brT+wLKp
+      VNUaRR/44e7ECk4ZMrlDk4LrGoj9890vFT0X7D0+0y7MU+mVY3lGeCM46ywvsnd8
+      xge5RR53sZZ4aCdOZMNK7cDkq0LKwcdGLnU8wYqmTPTcApx5zblM7PHG4LCAkRF2
+      PbNwKHePCTL5NuH+Ze3osr3qSxViJo295Y6LgCFWYkBgeZvuxPNBm2fOoeTRrJJj
+      MhTc+gvOB7dLJ9DueSEx0m0DVwa8nXrYk7WaXRml57d4eOcWWutARIi0MbLkTA+V
+      JvTftttbugh0
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-10-24T08:05:23Z"
+    name: kube-root-ca.crt
+    namespace: kube-system
+    resourceVersion: "326"
+    uid: 7bd1e6f5-50d6-4382-90bc-a8997758b01a
+- apiVersion: v1
+  data:
+    ClusterConfiguration: |
+      apiServer: {}
+      apiVersion: kubeadm.k8s.io/v1beta4
+      caCertificateValidityPeriod: 87600h0m0s
+      certificateValidityPeriod: 8760h0m0s
+      certificatesDir: /etc/kubernetes/pki
+      clusterName: kubernetes
+      controllerManager: {}
+      dns: {}
+      encryptionAlgorithm: RSA-2048
+      etcd:
+        local:
+          dataDir: /var/lib/etcd
+      imageRepository: registry.k8s.io
+      kind: ClusterConfiguration
+      kubernetesVersion: v1.35.9
+      networking:
+        dnsDomain: cluster.local
+        podSubnet: 10.244.0.0/16
+        serviceSubnet: 10.96.0.0/12
+      proxy: {}
+      scheduler: {}
+  kind: ConfigMap
+  metadata:
+    creationTimestamp: "2026-10-24T08:05:15Z"
+    name: kubeadm-config
+    namespace: kube-system
+    resourceVersion: "212"
+    uid: cdc5f2bb-88c8-44e1-ac1b-5ad529928429
+- apiVersion: v1
+  data:
+    kubelet: |
+      apiVersion: kubelet.config.k8s.io/v1beta1
+      authentication:
+        anonymous:
+          enabled: false
+        webhook:
+          cacheTTL: 0s
+          enabled: true
+        x509:
+          clientCAFile: /etc/kubernetes/pki/ca.crt
+      authorization:
+        mode: Webhook
+        webhook:
+          cacheAuthorizedTTL: 0s
+          cacheUnauthorizedTTL: 0s
+      cgroupDriver: systemd
+      clusterDNS:
+      - 10.96.0.10
+      clusterDomain: cluster.local
+      containerRuntimeEndpoint: ""
+      cpuManagerReconcilePeriod: 0s
+      crashLoopBackOff: {}
+      evictionPressureTransitionPeriod: 0s
+      fileCheckFrequency: 0s
+      healthzBindAddress: 127.0.0.1
+      healthzPort: 10248
+      httpCheckFrequency: 0s
+      imageMaximumGCAge: 0s
+      imageMinimumGCAge: 0s
+      kind: KubeletConfiguration
+      logging:
+        flushFrequency: 0
+        options:
+          json:
+            infoBufferSize: "0"
+          text:
+            infoBufferSize: "0"
+        verbosity: 0
+      memorySwap: {}
+      nodeStatusReportFrequency: 0s
+      nodeStatusUpdateFrequency: 0s
+      rotateCertificates: true
+      runtimeRequestTimeout: 0s
+      shutdownGracePeriod: 0s
+      shutdownGracePeriodCriticalPods: 0s
+      staticPodPath: /etc/kubernetes/manifests
+      streamingConnectionIdleTimeout: 0s
+      syncFrequency: 0s
+      volumeStatsAggPeriod: 0s
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubeadm.kubernetes.io/component-config.hash: sha256:26488e9fc7c5cb5fdda9996cda2e6651a9af5febce07ea02de11bd3ef3f49e9c
+    creationTimestamp: "2026-10-24T08:05:15Z"
+    name: kubelet-config
+    namespace: kube-system
+    resourceVersion: "215"
+    uid: 581d8d3e-2b6a-4c2c-a79d-2f0f966b7ff9
+- apiVersion: v1
+  data:
+    grafana.ini: |
+      [analytics]
+      check_for_updates = true
+      [log]
+      mode = console
+      [paths]
+      data = /var/lib/grafana/
+      logs = /var/log/grafana
+      plugins = /var/lib/grafana/plugins
+      provisioning = /etc/grafana/provisioning
+      [server]
+      domain = ''
+      [smtp]
+      enabled = true
+      from_address = hasannazeem2001@gmail.com
+      from_name = Grafana Kubernetes Monitoring
+      host = smtp.gmail.com:587
+      startTLS_policy = MandatoryStartTLS
+      [unified_storage]
+      index_path = /var/lib/grafana-search/bleve
+  kind: ConfigMap
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: grafana
+      meta.helm.sh/release-namespace: monitoring
+    creationTimestamp: "2026-11-25T06:58:00Z"
+    labels:
+      app.kubernetes.io/instance: grafana
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: grafana
+      app.kubernetes.io/version: 12.3.1
+      helm.sh/chart: grafana-10.5.15
+    name: grafana
+    namespace: monitoring
+    resourceVersion: "75995"
+    uid: b10be764-869d-4754-b37d-050c51ec8886
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIDBTCCAe2gAwIBAgIIbjAt1b7CrQowDQYJKoZIhvcNAQELBQAwFTETMBEGA1UE
+      AxMKa3ViZXJuZXRlczAeFw0yNjEwMjQwODAwMDBaFw0zNjEwMjEwODA1MDBaMBUx
+      EzARBgNVBAMTCmt1YmVybmV0ZXMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+      AoIBAQC4G5JQ5WuOAtCm7D8G5/Uqn7zBIh/YT24e2gUuWJrRrypTWhzq5jvmNgOJ
+      Igfswg77qMHqM4Akyshs5bhilr9OBqj197QosUi97vEPUeRX4dTPguDvbq9yoyFj
+      bwSczC4QvIji0SMkxtl3QhFY1Cvp6Az1IMUk1+I35rv20/KXu8Vmym7qoQC2ejag
+      On/IPl22NHIle0tkeg9oIFlurR87YNG+JGN2AiOt8JFxG0GmuuRBk3pUlc28K9g6
+      ect8b8a/I/dSNjHYkspWxYgDMSDQgLcTuEayYArpTcKL8Fq3VmXXmyWidU9+9Zde
+      PqpFszQSjFG8WUCyS77TFRmykfubAgMBAAGjWTBXMA4GA1UdDwEB/wQEAwICpDAP
+      BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBTX7XaMZ/ooOrTOktRGxVkalyzyXjAV
+      BgNVHREEDjAMggprdWJlcm5ldGVzMA0GCSqGSIb3DQEBCwUAA4IBAQCDAcBxBY0b
+      ZDbN8IEbrsv/80pKNbR3lXL3fH+2G+g4Sua150GPDPsAtmihd+goH8X0brT+wLKp
+      VNUaRR/44e7ECk4ZMrlDk4LrGoj9890vFT0X7D0+0y7MU+mVY3lGeCM46ywvsnd8
+      xge5RR53sZZ4aCdOZMNK7cDkq0LKwcdGLnU8wYqmTPTcApx5zblM7PHG4LCAkRF2
+      PbNwKHePCTL5NuH+Ze3osr3qSxViJo295Y6LgCFWYkBgeZvuxPNBm2fOoeTRrJJj
+      MhTc+gvOB7dLJ9DueSEx0m0DVwa8nXrYk7WaXRml57d4eOcWWutARIi0MbLkTA+V
+      JvTftttbugh0
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-11-20T08:01:00Z"
+    name: kube-root-ca.crt
+    namespace: monitoring
+    resourceVersion: "61167"
+    uid: cf8f8284-548d-4595-b1be-0078d63a9a1a
+- apiVersion: v1
+  data:
+    alerting_rules.yml: |
+      {}
+    alerts: |
+      {}
+    allow-snippet-annotations: "false"
+    prometheus.yml: |
+      global:
+        evaluation_interval: 1m
+        scrape_interval: 1m
+        scrape_timeout: 10s
+      scrape_configs:
+      - job_name: kubernetes-api-servers
+        bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        kubernetes_sd_configs:
+        - role: endpointslice
+        relabel_configs:
+        - action: keep
+          regex: default;kubernetes;https
+          source_labels:
+          - __meta_kubernetes_namespace
+          - __meta_kubernetes_service_name
+          - __meta_kubernetes_endpointslice_port_name
+        scheme: https
+        tls_config:
+          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+      - job_name: kubernetes-nodes
+        bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        kubernetes_sd_configs:
+        - role: node
+        relabel_configs:
+        - action: labelmap
+          regex: __meta_kubernetes_node_label_(.+)
+        scheme: https
+        tls_config:
+          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          insecure_skip_verify: true
+      - job_name: kubernetes-nodes-cadvisor
+        bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        kubernetes_sd_configs:
+        - role: node
+        metrics_path: /metrics/cadvisor
+        relabel_configs:
+        - action: labelmap
+          regex: __meta_kubernetes_node_label_(.+)
+        - source_labels:
+          - __metrics_path__
+          target_label: metrics_path
+        scheme: https
+        tls_config:
+          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          insecure_skip_verify: true
+      - job_name: kubernetes-pods
+        honor_labels: true
+        kubernetes_sd_configs:
+        - role: pod
+        relabel_configs:
+        - action: keep
+          regex: true
+          source_labels:
+          - __meta_kubernetes_pod_annotation_prometheus_io_scrape
+        - action: drop
+          regex: true
+          source_labels:
+          - __meta_kubernetes_pod_annotation_prometheus_io_scrape_slow
+        - action: replace
+          regex: (https?)
+          source_labels:
+          - __meta_kubernetes_pod_annotation_prometheus_io_scheme
+          target_label: __scheme__
+        - action: replace
+          regex: (.+)
+          source_labels:
+          - __meta_kubernetes_pod_annotation_prometheus_io_path
+          target_label: __metrics_path__
+        - action: replace
+          regex: (\d+);(([A-Fa-f0-9]{1,4}::?){1,7}[A-Fa-f0-9]{1,4})
+          replacement: '[$2]:$1'
+          source_labels:
+          - __meta_kubernetes_pod_annotation_prometheus_io_port
+          - __meta_kubernetes_pod_ip
+          target_label: __address__
+        - action: replace
+          regex: (\d+);((([0-9]+?)(\.|$)){4})
+          replacement: $2:$1
+          source_labels:
+          - __meta_kubernetes_pod_annotation_prometheus_io_port
+          - __meta_kubernetes_pod_ip
+          target_label: __address__
+        - action: labelmap
+          regex: __meta_kubernetes_pod_annotation_prometheus_io_param_(.+)
+          replacement: __param_$1
+        - action: labelmap
+          regex: __meta_kubernetes_pod_label_(.+)
+        - action: replace
+          source_labels:
+          - __meta_kubernetes_namespace
+          target_label: namespace
+        - action: replace
+          source_labels:
+          - __meta_kubernetes_pod_name
+          target_label: pod
+        - action: drop
+          regex: Pending|Succeeded|Failed|Completed
+          source_labels:
+          - __meta_kubernetes_pod_phase
+        - action: replace
+          source_labels:
+          - __meta_kubernetes_pod_node_name
+          target_label: node
+      - job_name: kubernetes-pods-slow
+        honor_labels: true
+        kubernetes_sd_configs:
+        - role: pod
+        relabel_configs:
+        - action: keep
+          regex: true
+          source_labels:
+          - __meta_kubernetes_pod_annotation_prometheus_io_scrape_slow
+        - action: replace
+          regex: (https?)
+          source_labels:
+          - __meta_kubernetes_pod_annotation_prometheus_io_scheme
+          target_label: __scheme__
+        - action: replace
+          regex: (.+)
+          source_labels:
+          - __meta_kubernetes_pod_annotation_prometheus_io_path
+          target_label: __metrics_path__
+        - action: replace
+          regex: (\d+);(([A-Fa-f0-9]{1,4}::?){1,7}[A-Fa-f0-9]{1,4})
+          replacement: '[$2]:$1'
+          source_labels:
+          - __meta_kubernetes_pod_annotation_prometheus_io_port
+          - __meta_kubernetes_pod_ip
+          target_label: __address__
+        - action: replace
+          regex: (\d+);((([0-9]+?)(\.|$)){4})
+          replacement: $2:$1
+          source_labels:
+          - __meta_kubernetes_pod_annotation_prometheus_io_port
+          - __meta_kubernetes_pod_ip
+          target_label: __address__
+        - action: labelmap
+          regex: __meta_kubernetes_pod_annotation_prometheus_io_param_(.+)
+          replacement: __param_$1
+        - action: labelmap
+          regex: __meta_kubernetes_pod_label_(.+)
+        - action: replace
+          source_labels:
+          - __meta_kubernetes_namespace
+          target_label: namespace
+        - action: replace
+          source_labels:
+          - __meta_kubernetes_pod_name
+          target_label: pod
+        - action: drop
+          regex: Pending|Succeeded|Failed|Completed
+          source_labels:
+          - __meta_kubernetes_pod_phase
+        - action: replace
+          source_labels:
+          - __meta_kubernetes_pod_node_name
+          target_label: node
+        scrape_interval: 5m
+        scrape_timeout: 30s
+      - job_name: kubernetes-service-endpoints
+        honor_labels: true
+        kubernetes_sd_configs:
+        - role: endpointslice
+        relabel_configs:
+        - action: keep
+          regex: true
+          source_labels:
+          - __meta_kubernetes_service_annotation_prometheus_io_scrape
+        - action: drop
+          regex: true
+          source_labels:
+          - __meta_kubernetes_service_annotation_prometheus_io_scrape_slow
+        - action: replace
+          regex: (https?)
+          source_labels:
+          - __meta_kubernetes_service_annotation_prometheus_io_scheme
+          target_label: __scheme__
+        - action: replace
+          regex: (.+)
+          source_labels:
+          - __meta_kubernetes_service_annotation_prometheus_io_path
+          target_label: __metrics_path__
+        - action: replace
+          regex: (.+?)(?::\d+)?;(\d+)
+          replacement: $1:$2
+          source_labels:
+          - __address__
+          - __meta_kubernetes_service_annotation_prometheus_io_port
+          target_label: __address__
+        - action: labelmap
+          regex: __meta_kubernetes_service_annotation_prometheus_io_param_(.+)
+          replacement: __param_$1
+        - action: labelmap
+          regex: __meta_kubernetes_service_label_(.+)
+        - action: replace
+          source_labels:
+          - __meta_kubernetes_namespace
+          target_label: namespace
+        - action: replace
+          source_labels:
+          - __meta_kubernetes_service_name
+          target_label: service
+        - action: replace
+          source_labels:
+          - __meta_kubernetes_pod_node_name
+          target_label: node
+      - job_name: kubernetes-service-endpoints-slow
+        honor_labels: true
+        kubernetes_sd_configs:
+        - role: endpointslice
+        relabel_configs:
+        - action: keep
+          regex: true
+          source_labels:
+          - __meta_kubernetes_service_annotation_prometheus_io_scrape_slow
+        - action: replace
+          regex: (https?)
+          source_labels:
+          - __meta_kubernetes_service_annotation_prometheus_io_scheme
+          target_label: __scheme__
+        - action: replace
+          regex: (.+)
+          source_labels:
+          - __meta_kubernetes_service_annotation_prometheus_io_path
+          target_label: __metrics_path__
+        - action: replace
+          regex: (.+?)(?::\d+)?;(\d+)
+          replacement: $1:$2
+          source_labels:
+          - __address__
+          - __meta_kubernetes_service_annotation_prometheus_io_port
+          target_label: __address__
+        - action: labelmap
+          regex: __meta_kubernetes_service_annotation_prometheus_io_param_(.+)
+          replacement: __param_$1
+        - action: labelmap
+          regex: __meta_kubernetes_service_label_(.+)
+        - action: replace
+          source_labels:
+          - __meta_kubernetes_namespace
+          target_label: namespace
+        - action: replace
+          source_labels:
+          - __meta_kubernetes_service_name
+          target_label: service
+        - action: replace
+          source_labels:
+          - __meta_kubernetes_pod_node_name
+          target_label: node
+        scrape_interval: 5m
+        scrape_timeout: 30s
+      - job_name: kubernetes-services
+        honor_labels: true
+        kubernetes_sd_configs:
+        - role: service
+        metrics_path: /probe
+        params:
+          module:
+          - http_2xx
+        relabel_configs:
+        - action: keep
+          regex: true
+          source_labels:
+          - __meta_kubernetes_service_annotation_prometheus_io_probe
+        - source_labels:
+          - __address__
+          target_label: __param_target
+        - replacement: blackbox
+          target_label: __address__
+        - source_labels:
+          - __param_target
+          target_label: instance
+        - action: labelmap
+          regex: __meta_kubernetes_service_label_(.+)
+        - source_labels:
+          - __meta_kubernetes_namespace
+          target_label: namespace
+        - source_labels:
+          - __meta_kubernetes_service_name
+          target_label: service
+      - job_name: prometheus
+        static_configs:
+        - targets:
+          - localhost:9090
+      - job_name: prometheus-pushgateway
+        honor_labels: true
+        kubernetes_sd_configs:
+        - role: service
+        relabel_configs:
+        - action: keep
+          regex: pushgateway
+          source_labels:
+          - __meta_kubernetes_service_annotation_prometheus_io_probe
+      rule_files:
+      - /etc/config/recording_rules.yml
+      - /etc/config/alerting_rules.yml
+      - /etc/config/rules
+      - /etc/config/alerts
+    recording_rules.yml: |
+      {}
+    rules: |
+      {}
+  kind: ConfigMap
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: prometheus
+      meta.helm.sh/release-namespace: monitoring
+    creationTimestamp: "2026-11-20T08:01:00Z"
+    labels:
+      app.kubernetes.io/component: server
+      app.kubernetes.io/instance: prometheus
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: prometheus
+      app.kubernetes.io/part-of: prometheus
+      app.kubernetes.io/version: v3.16.0
+      helm.sh/chart: prometheus-29.47.2
+    name: prometheus-server
+    namespace: monitoring
+    resourceVersion: "61172"
+    uid: bef6d512-9a31-4f4f-8284-d4e2b8476f02
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIDBTCCAe2gAwIBAgIIbjAt1b7CrQowDQYJKoZIhvcNAQELBQAwFTETMBEGA1UE
+      AxMKa3ViZXJuZXRlczAeFw0yNjEwMjQwODAwMDBaFw0zNjEwMjEwODA1MDBaMBUx
+      EzARBgNVBAMTCmt1YmVybmV0ZXMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+      AoIBAQC4G5JQ5WuOAtCm7D8G5/Uqn7zBIh/YT24e2gUuWJrRrypTWhzq5jvmNgOJ
+      Igfswg77qMHqM4Akyshs5bhilr9OBqj197QosUi97vEPUeRX4dTPguDvbq9yoyFj
+      bwSczC4QvIji0SMkxtl3QhFY1Cvp6Az1IMUk1+I35rv20/KXu8Vmym7qoQC2ejag
+      On/IPl22NHIle0tkeg9oIFlurR87YNG+JGN2AiOt8JFxG0GmuuRBk3pUlc28K9g6
+      ect8b8a/I/dSNjHYkspWxYgDMSDQgLcTuEayYArpTcKL8Fq3VmXXmyWidU9+9Zde
+      PqpFszQSjFG8WUCyS77TFRmykfubAgMBAAGjWTBXMA4GA1UdDwEB/wQEAwICpDAP
+      BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBTX7XaMZ/ooOrTOktRGxVkalyzyXjAV
+      BgNVHREEDjAMggprdWJlcm5ldGVzMA0GCSqGSIb3DQEBCwUAA4IBAQCDAcBxBY0b
+      ZDbN8IEbrsv/80pKNbR3lXL3fH+2G+g4Sua150GPDPsAtmihd+goH8X0brT+wLKp
+      VNUaRR/44e7ECk4ZMrlDk4LrGoj9890vFT0X7D0+0y7MU+mVY3lGeCM46ywvsnd8
+      xge5RR53sZZ4aCdOZMNK7cDkq0LKwcdGLnU8wYqmTPTcApx5zblM7PHG4LCAkRF2
+      PbNwKHePCTL5NuH+Ze3osr3qSxViJo295Y6LgCFWYkBgeZvuxPNBm2fOoeTRrJJj
+      MhTc+gvOB7dLJ9DueSEx0m0DVwa8nXrYk7WaXRml57d4eOcWWutARIi0MbLkTA+V
+      JvTftttbugh0
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-12-03T06:23:55Z"
+    name: kube-root-ca.crt
+    namespace: stateful-demo
+    resourceVersion: "127014"
+    uid: 196b6e8d-ac2f-4d56-b4f4-8431f9340fb7
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIDBTCCAe2gAwIBAgIIbjAt1b7CrQowDQYJKoZIhvcNAQELBQAwFTETMBEGA1UE
+      AxMKa3ViZXJuZXRlczAeFw0yNjEwMjQwODAwMDBaFw0zNjEwMjEwODA1MDBaMBUx
+      EzARBgNVBAMTCmt1YmVybmV0ZXMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+      AoIBAQC4G5JQ5WuOAtCm7D8G5/Uqn7zBIh/YT24e2gUuWJrRrypTWhzq5jvmNgOJ
+      Igfswg77qMHqM4Akyshs5bhilr9OBqj197QosUi97vEPUeRX4dTPguDvbq9yoyFj
+      bwSczC4QvIji0SMkxtl3QhFY1Cvp6Az1IMUk1+I35rv20/KXu8Vmym7qoQC2ejag
+      On/IPl22NHIle0tkeg9oIFlurR87YNG+JGN2AiOt8JFxG0GmuuRBk3pUlc28K9g6
+      ect8b8a/I/dSNjHYkspWxYgDMSDQgLcTuEayYArpTcKL8Fq3VmXXmyWidU9+9Zde
+      PqpFszQSjFG8WUCyS77TFRmykfubAgMBAAGjWTBXMA4GA1UdDwEB/wQEAwICpDAP
+      BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBTX7XaMZ/ooOrTOktRGxVkalyzyXjAV
+      BgNVHREEDjAMggprdWJlcm5ldGVzMA0GCSqGSIb3DQEBCwUAA4IBAQCDAcBxBY0b
+      ZDbN8IEbrsv/80pKNbR3lXL3fH+2G+g4Sua150GPDPsAtmihd+goH8X0brT+wLKp
+      VNUaRR/44e7ECk4ZMrlDk4LrGoj9890vFT0X7D0+0y7MU+mVY3lGeCM46ywvsnd8
+      xge5RR53sZZ4aCdOZMNK7cDkq0LKwcdGLnU8wYqmTPTcApx5zblM7PHG4LCAkRF2
+      PbNwKHePCTL5NuH+Ze3osr3qSxViJo295Y6LgCFWYkBgeZvuxPNBm2fOoeTRrJJj
+      MhTc+gvOB7dLJ9DueSEx0m0DVwa8nXrYk7WaXRml57d4eOcWWutARIi0MbLkTA+V
+      JvTftttbugh0
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-10-28T05:58:18Z"
+    name: kube-root-ca.crt
+    namespace: traefik
+    resourceVersion: "19944"
+    uid: 23621a99-7356-4f9d-adf3-9bec87962371
+kind: List
+metadata:
+  resourceVersion: ""

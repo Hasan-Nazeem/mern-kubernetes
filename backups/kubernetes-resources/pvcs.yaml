@@ -1,0 +1,124 @@
+apiVersion: v1
+items:
+- apiVersion: v1
+  kind: PersistentVolumeClaim
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"PersistentVolumeClaim","metadata":{"annotations":{},"name":"mongodb-pvc","namespace":"default"},"spec":{"accessModes":["ReadWriteOnce"],"resources":{"requests":{"storage":"2Gi"}},"storageClassName":"manual"}}
+      pv.kubernetes.io/bind-completed: "yes"
+      pv.kubernetes.io/bound-by-controller: "yes"
+    creationTimestamp: "2026-10-26T06:55:31Z"
+    finalizers:
+    - kubernetes.io/pvc-protection
+    name: mongodb-pvc
+    namespace: default
+    resourceVersion: "6953"
+    uid: c431476c-0650-49ed-a584-9458ffeef67b
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    resources:
+      requests:
+        storage: 2Gi
+    storageClassName: manual
+    volumeMode: Filesystem
+    volumeName: mongodb-pv
+  status:
+    accessModes:
+    - ReadWriteOnce
+    capacity:
+      storage: 2Gi
+    phase: Bound
+- apiVersion: v1
+  kind: PersistentVolumeClaim
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"PersistentVolumeClaim","metadata":{"annotations":{},"name":"grafana-pvc","namespace":"monitoring"},"spec":{"accessModes":["ReadWriteOnce"],"resources":{"requests":{"storage":"2Gi"}},"storageClassName":"manual","volumeName":"grafana-pv"}}
+      pv.kubernetes.io/bind-completed: "yes"
+    creationTimestamp: "2026-11-26T07:29:59Z"
+    finalizers:
+    - kubernetes.io/pvc-protection
+    name: grafana-pvc
+    namespace: monitoring
+    resourceVersion: "79418"
+    uid: d2b17c8a-3bd7-4668-9b30-c3b5cebb8625
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    resources:
+      requests:
+        storage: 2Gi
+    storageClassName: manual
+    volumeMode: Filesystem
+    volumeName: grafana-pv
+  status:
+    accessModes:
+    - ReadWriteOnce
+    capacity:
+      storage: 2Gi
+    phase: Bound
+- apiVersion: v1
+  kind: PersistentVolumeClaim
+  metadata:
+    annotations:
+      pv.kubernetes.io/bind-completed: "yes"
+      pv.kubernetes.io/bound-by-controller: "yes"
+    creationTimestamp: "2026-12-03T06:31:50Z"
+    finalizers:
+    - kubernetes.io/pvc-protection
+    labels:
+      app: mongo
+    name: mongo-data-mongo-0
+    namespace: stateful-demo
+    resourceVersion: "127655"
+    uid: b83b0432-3619-4501-9738-86e4d48ffab9
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    resources:
+      requests:
+        storage: 1Gi
+    storageClassName: manual
+    volumeMode: Filesystem
+    volumeName: mongo-pv-0
+  status:
+    accessModes:
+    - ReadWriteOnce
+    capacity:
+      storage: 1Gi
+    phase: Bound
+- apiVersion: v1
+  kind: PersistentVolumeClaim
+  metadata:
+    annotations:
+      pv.kubernetes.io/bind-completed: "yes"
+      pv.kubernetes.io/bound-by-controller: "yes"
+    creationTimestamp: "2026-12-03T06:32:04Z"
+    finalizers:
+    - kubernetes.io/pvc-protection
+    labels:
+      app: mongo
+    name: mongo-data-mongo-1
+    namespace: stateful-demo
+    resourceVersion: "127695"
+    uid: baecb230-88a0-44c6-8132-1efa87f27f94
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    resources:
+      requests:
+        storage: 1Gi
+    storageClassName: manual
+    volumeMode: Filesystem
+    volumeName: mongo-pv-1
+  status:
+    accessModes:
+    - ReadWriteOnce
+    capacity:
+      storage: 1Gi
+    phase: Bound
+kind: List
+metadata:
+  resourceVersion: ""

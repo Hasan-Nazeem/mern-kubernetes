@@ -1,0 +1,23 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: forbid-cronjob
+spec:
+  schedule: "*/1 * * * *"
+  concurrencyPolicy: Forbid
+
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 1
+
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: forbid-container
+              image: busybox:1.36
+              command:
+                - sh
+                - -c
+                - "echo 'Task started'; date; sleep 90; echo 'Task completed'; date"
+          restartPolicy: Never

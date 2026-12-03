@@ -1,0 +1,16 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: fail-job
+spec:
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app: fail-job
+    spec:
+      containers:
+        - name: job-container
+          image: busybox:1.36
+          command: ["sh", "-c", "echo 'Task started'; echo 'Task failed'; exit 1"]
+      restartPolicy: Never

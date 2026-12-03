@@ -1,0 +1,33 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mern-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mern-backend
+  template:
+    metadata:
+      labels:
+        app: mern-backend
+    spec:
+      containers:
+        - name: backend
+          image: 239155901548.dkr.ecr.ap-south-1.amazonaws.com/backend:28
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: MONGO_URI
+              value: "mongodb://mongo-service:27017/mern_ecommerce"
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: mern-backend-secrets
+                  key: JWT_SECRET
+      imagePullSecrets:
+        - name: ecr-secret
+
