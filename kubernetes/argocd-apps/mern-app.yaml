@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: mern-app
+  namespace: argocd
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/Hasan-Nazeem/mern-kubernetes.git
+    targetRevision: main
+    path: kubernetes/helm/mern-chart
+    helm:
+      releaseName: mern-app
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: mern-frontend
+      namespace: default
+      jsonPointers:
+        - /spec/replicas
+
+  syncPolicy:
+    syncOptions:
+      - RespectIgnoreDifferences=true

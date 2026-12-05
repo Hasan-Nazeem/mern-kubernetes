@@ -1,0 +1,623 @@
+apiVersion: v1
+items:
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "8"
+      meta.helm.sh/release-name: mern-app
+      meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-10-29T07:23:42Z"
+    generation: 8
+    labels:
+      app.kubernetes.io/managed-by: Helm
+    name: mern-backend
+    namespace: default
+    resourceVersion: "193274"
+    uid: 05d6fbab-3fad-4c57-b939-fd4a4ce8dba8
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: mern-backend
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        labels:
+          app: mern-backend
+      spec:
+        containers:
+        - env:
+          - name: PORT
+            value: "3000"
+          - name: MONGO_URI
+            value: mongodb://mongo-service:27017/mern_ecommerce
+          - name: BASE_API_URL
+            value: api
+          - name: JWT_SECRET
+            valueFrom:
+              secretKeyRef:
+                key: JWT_SECRET
+                name: mern-backend-secrets
+          image: 239155901548.dkr.ecr.ap-south-1.amazonaws.com/backend:28
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            successThreshold: 1
+            tcpSocket:
+              port: 3000
+            timeoutSeconds: 2
+          name: backend
+          ports:
+          - containerPort: 3000
+            protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            successThreshold: 1
+            tcpSocket:
+              port: 3000
+            timeoutSeconds: 2
+          resources:
+            limits:
+              cpu: 300m
+              memory: 256Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        imagePullSecrets:
+        - name: ecr-secret
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        serviceAccount: mern-backend-sa
+        serviceAccountName: mern-backend-sa
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 1
+    conditions:
+    - lastTransitionTime: "2026-10-29T07:23:42Z"
+      lastUpdateTime: "2026-11-28T07:14:52Z"
+      message: ReplicaSet "mern-backend-f7d6848cc" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    - lastTransitionTime: "2026-12-05T07:22:14Z"
+      lastUpdateTime: "2026-12-05T07:22:14Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    observedGeneration: 8
+    readyReplicas: 1
+    replicas: 1
+    terminatingReplicas: 0
+    updatedReplicas: 1
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "8"
+      meta.helm.sh/release-name: mern-app
+      meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-10-29T07:23:42Z"
+    generation: 18
+    labels:
+      app.kubernetes.io/managed-by: Helm
+    name: mern-frontend
+    namespace: default
+    resourceVersion: "193438"
+    uid: ba7c3313-5d18-43a4-8e07-a14ac0d88247
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 2
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: mern-frontend
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        annotations:
+          kubectl.kubernetes.io/restartedAt: "2026-10-29T07:42:23Z"
+        labels:
+          app: mern-frontend
+      spec:
+        containers:
+        - image: 239155901548.dkr.ecr.ap-south-1.amazonaws.com/frontend:28
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: 8080
+              scheme: HTTP
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 2
+          name: frontend
+          ports:
+          - containerPort: 8080
+            protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: 8080
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 2
+          resources:
+            limits:
+              cpu: 250m
+              memory: 128Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /etc/nginx/nginx.conf
+            name: nginx-config
+            subPath: nginx.conf
+        dnsPolicy: ClusterFirst
+        imagePullSecrets:
+        - name: ecr-secret
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+        volumes:
+        - configMap:
+            defaultMode: 420
+            name: frontend-nginx-config
+          name: nginx-config
+  status:
+    availableReplicas: 2
+    conditions:
+    - lastTransitionTime: "2026-10-29T07:23:42Z"
+      lastUpdateTime: "2026-11-28T05:52:31Z"
+      message: ReplicaSet "mern-frontend-c9fc6957" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    - lastTransitionTime: "2026-12-05T07:22:32Z"
+      lastUpdateTime: "2026-12-05T07:22:32Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    observedGeneration: 18
+    readyReplicas: 2
+    replicas: 2
+    terminatingReplicas: 0
+    updatedReplicas: 2
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "2"
+      meta.helm.sh/release-name: mern-app
+      meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-10-29T07:23:42Z"
+    generation: 3
+    labels:
+      app.kubernetes.io/managed-by: Helm
+    name: mongodb
+    namespace: default
+    resourceVersion: "51929"
+    uid: 74ffb97b-e6e9-4429-b2fb-c79c4d6ee60d
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: mongodb
+    strategy:
+      type: Recreate
+    template:
+      metadata:
+        labels:
+          app: mongodb
+      spec:
+        containers:
+        - image: mongo:7
+          imagePullPolicy: IfNotPresent
+          name: mongodb
+          ports:
+          - containerPort: 27017
+            protocol: TCP
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 200m
+              memory: 256Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /data/db
+            name: mongodb-storage
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+        volumes:
+        - name: mongodb-storage
+          persistentVolumeClaim:
+            claimName: mongodb-pvc
+  status:
+    availableReplicas: 1
+    conditions:
+    - lastTransitionTime: "2026-11-19T07:54:05Z"
+      lastUpdateTime: "2026-11-19T07:54:05Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-11-19T07:49:57Z"
+      lastUpdateTime: "2026-11-19T07:54:05Z"
+      message: ReplicaSet "mongodb-67cb8f77fc" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 3
+    readyReplicas: 1
+    replicas: 1
+    terminatingReplicas: 0
+    updatedReplicas: 1
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: mern-app
+      meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-10-29T07:23:42Z"
+    labels:
+      app.kubernetes.io/managed-by: Helm
+    name: backend-service
+    namespace: default
+    resourceVersion: "28657"
+    uid: 2a321739-c3a0-4eb8-86b2-4975abb0f010
+  spec:
+    clusterIP: 10.106.17.19
+    clusterIPs:
+    - 10.106.17.19
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - port: 3000
+      protocol: TCP
+      targetPort: 3000
+    selector:
+      app: mern-backend
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"Service","metadata":{"annotations":{},"name":"frontend-lb-test","namespace":"default"},"spec":{"ports":[{"name":"http","port":80,"targetPort":8080}],"selector":{"app":"mern-frontend"},"type":"LoadBalancer"}}
+    creationTimestamp: "2026-11-17T06:56:35Z"
+    name: frontend-lb-test
+    namespace: default
+    resourceVersion: "33064"
+    uid: fe5a8409-a187-4576-9031-1bff88a9d87f
+  spec:
+    allocateLoadBalancerNodePorts: true
+    clusterIP: 10.102.149.139
+    clusterIPs:
+    - 10.102.149.139
+    externalTrafficPolicy: Cluster
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: http
+      nodePort: 32506
+      port: 80
+      protocol: TCP
+      targetPort: 8080
+    selector:
+      app: mern-frontend
+    sessionAffinity: None
+    type: LoadBalancer
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    creationTimestamp: "2026-10-24T08:05:15Z"
+    labels:
+      component: apiserver
+      provider: kubernetes
+    name: kubernetes
+    namespace: default
+    resourceVersion: "208"
+    uid: 8de7ca66-acd9-45db-a03f-a8faf96deeeb
+  spec:
+    clusterIP: 10.96.0.1
+    clusterIPs:
+    - 10.96.0.1
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: https
+      port: 443
+      protocol: TCP
+      targetPort: 6443
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: mern-app
+      meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-10-29T07:23:42Z"
+    labels:
+      app.kubernetes.io/managed-by: Helm
+    name: mern-frontend-service
+    namespace: default
+    resourceVersion: "28662"
+    uid: 0de9e5aa-2fa9-4e28-814e-b9f1f97ed4c9
+  spec:
+    clusterIP: 10.101.63.113
+    clusterIPs:
+    - 10.101.63.113
+    externalTrafficPolicy: Cluster
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - nodePort: 30080
+      port: 80
+      protocol: TCP
+      targetPort: 8080
+    selector:
+      app: mern-frontend
+    sessionAffinity: None
+    type: NodePort
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: mern-app
+      meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-10-29T07:23:42Z"
+    labels:
+      app.kubernetes.io/managed-by: Helm
+    name: mongo-service
+    namespace: default
+    resourceVersion: "28666"
+    uid: d718e477-6a63-45cc-9850-0cda1a9543aa
+  spec:
+    clusterIP: 10.101.133.77
+    clusterIPs:
+    - 10.101.133.77
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - port: 27017
+      protocol: TCP
+      targetPort: 27017
+    selector:
+      app: mongodb
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: autoscaling/v2
+  kind: HorizontalPodAutoscaler
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: mern-app
+      meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-11-17T07:54:52Z"
+    labels:
+      app.kubernetes.io/managed-by: Helm
+    name: mern-frontend-hpa
+    namespace: default
+    resourceVersion: "194296"
+    uid: c54ef065-6716-4a53-952d-2b4a9475a316
+  spec:
+    maxReplicas: 5
+    metrics:
+    - resource:
+        name: cpu
+        target:
+          averageUtilization: 50
+          type: Utilization
+      type: Resource
+    minReplicas: 2
+    scaleTargetRef:
+      apiVersion: apps/v1
+      kind: Deployment
+      name: mern-frontend
+  status:
+    conditions:
+    - lastTransitionTime: "2026-11-17T07:55:07Z"
+      message: recommended size matches current size
+      reason: ReadyForNewScale
+      status: "True"
+      type: AbleToScale
+    - lastTransitionTime: "2026-12-05T07:22:41Z"
+      message: the HPA was able to successfully calculate a replica count from cpu
+        resource utilization (percentage of request)
+      reason: ValidMetricFound
+      status: "True"
+      type: ScalingActive
+    - lastTransitionTime: "2026-12-05T07:27:26Z"
+      message: the desired replica count is less than the minimum replica count
+      reason: TooFewReplicas
+      status: "True"
+      type: ScalingLimited
+    currentMetrics:
+    - resource:
+        current:
+          averageUtilization: 2
+          averageValue: 1m
+        name: cpu
+      type: Resource
+    currentReplicas: 2
+    desiredReplicas: 2
+    lastScaleTime: "2026-11-18T07:36:15Z"
+- apiVersion: networking.k8s.io/v1
+  kind: Ingress
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: mern-app
+      meta.helm.sh/release-namespace: default
+      traefik.ingress.kubernetes.io/router.entrypoints: web
+    creationTimestamp: "2026-10-29T07:23:42Z"
+    generation: 1
+    labels:
+      app.kubernetes.io/managed-by: Helm
+    name: mern-ingress
+    namespace: default
+    resourceVersion: "28680"
+    uid: ec7f6292-bd18-446e-81c0-afd317f8da07
+  spec:
+    ingressClassName: traefik
+    rules:
+    - http:
+        paths:
+        - backend:
+            service:
+              name: backend-service
+              port:
+                number: 3000
+          path: /api
+          pathType: Prefix
+        - backend:
+            service:
+              name: mern-frontend-service
+              port:
+                number: 80
+          path: /
+          pathType: Prefix
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  data:
+    nginx.conf: |
+      events {}
+
+      http {
+          include /etc/nginx/mime.types;
+          default_type application/octet-stream;
+
+          server {
+              listen 8080;
+              server_name _;
+              root /usr/share/nginx/html;
+              index index.html;
+
+              location = /health {
+                  access_log off;
+                  default_type text/plain;
+                  return 200 "ok";
+              }
+
+              location /api/ {
+                  proxy_pass http://backend-service:3000;
+                  proxy_http_version 1.1;
+                  proxy_set_header Host $host;
+                  proxy_set_header X-Real-IP $remote_addr;
+                  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                  proxy_set_header X-Forwarded-Proto $scheme;
+              }
+
+              location / {
+                  try_files $uri $uri/ /index.html;
+              }
+          }
+      }
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","data":{"nginx.conf":"events {}\n\nhttp {\n    include /etc/nginx/mime.types;\n    default_type application/octet-stream;\n\n    server {\n        listen 8080;\n        server_name _;\n\n        root /usr/share/nginx/html;\n        index index.html;\n\n        location /api/ {\n            proxy_pass http://backend-service:3000;\n            proxy_http_version 1.1;\n            proxy_set_header Host $host;\n            proxy_set_header X-Real-IP $remote_addr;\n            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n            proxy_set_header X-Forwarded-Proto $scheme;\n        }\n\n        location / {\n            try_files $uri $uri/ /index.html;\n        }\n    }\n}\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"frontend-nginx-config","namespace":"default"}}
+      meta.helm.sh/release-name: mern-app
+      meta.helm.sh/release-namespace: default
+    creationTimestamp: "2026-10-26T07:25:31Z"
+    labels:
+      app.kubernetes.io/managed-by: Helm
+    name: frontend-nginx-config
+    namespace: default
+    resourceVersion: "109282"
+    uid: 0548b77c-06c9-482f-ada0-1f1f96d3f2ff
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIDBTCCAe2gAwIBAgIIbjAt1b7CrQowDQYJKoZIhvcNAQELBQAwFTETMBEGA1UE
+      AxMKa3ViZXJuZXRlczAeFw0yNjEwMjQwODAwMDBaFw0zNjEwMjEwODA1MDBaMBUx
+      EzARBgNVBAMTCmt1YmVybmV0ZXMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+      AoIBAQC4G5JQ5WuOAtCm7D8G5/Uqn7zBIh/YT24e2gUuWJrRrypTWhzq5jvmNgOJ
+      Igfswg77qMHqM4Akyshs5bhilr9OBqj197QosUi97vEPUeRX4dTPguDvbq9yoyFj
+      bwSczC4QvIji0SMkxtl3QhFY1Cvp6Az1IMUk1+I35rv20/KXu8Vmym7qoQC2ejag
+      On/IPl22NHIle0tkeg9oIFlurR87YNG+JGN2AiOt8JFxG0GmuuRBk3pUlc28K9g6
+      ect8b8a/I/dSNjHYkspWxYgDMSDQgLcTuEayYArpTcKL8Fq3VmXXmyWidU9+9Zde
+      PqpFszQSjFG8WUCyS77TFRmykfubAgMBAAGjWTBXMA4GA1UdDwEB/wQEAwICpDAP
+      BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBTX7XaMZ/ooOrTOktRGxVkalyzyXjAV
+      BgNVHREEDjAMggprdWJlcm5ldGVzMA0GCSqGSIb3DQEBCwUAA4IBAQCDAcBxBY0b
+      ZDbN8IEbrsv/80pKNbR3lXL3fH+2G+g4Sua150GPDPsAtmihd+goH8X0brT+wLKp
+      VNUaRR/44e7ECk4ZMrlDk4LrGoj9890vFT0X7D0+0y7MU+mVY3lGeCM46ywvsnd8
+      xge5RR53sZZ4aCdOZMNK7cDkq0LKwcdGLnU8wYqmTPTcApx5zblM7PHG4LCAkRF2
+      PbNwKHePCTL5NuH+Ze3osr3qSxViJo295Y6LgCFWYkBgeZvuxPNBm2fOoeTRrJJj
+      MhTc+gvOB7dLJ9DueSEx0m0DVwa8nXrYk7WaXRml57d4eOcWWutARIi0MbLkTA+V
+      JvTftttbugh0
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-10-24T08:05:23Z"
+    name: kube-root-ca.crt
+    namespace: default
+    resourceVersion: "327"
+    uid: e0034bdf-c49a-4aa1-9a48-ab077c7fde18
+kind: List
+metadata:
+  resourceVersion: ""
