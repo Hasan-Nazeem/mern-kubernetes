@@ -6,7 +6,7 @@ metadata:
   namespace: argocd
 
 spec:
-  project: default
+  project: mern-project
 
   source:
     repoURL: https://github.com/Hasan-Nazeem/mern-kubernetes.git
