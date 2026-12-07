@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: mern-project
+  namespace: argocd
+spec:
+  description: Restricted project for MERN application
+  clusterResourceWhitelist:
+    - group: ""
+      kind: PersistentVolume
+
+  sourceRepos:
+    - https://github.com/Hasan-Nazeem/mern-kubernetes.git
+
+  destinations:
+    - namespace: default
+      server: https://kubernetes.default.svc
+
+  namespaceResourceWhitelist:
+    - group: '*'
+      kind: '*'
