@@ -1,7 +1,7 @@
 frontend:
   replicaCount: 3
   image: 239155901548.dkr.ecr.ap-south-1.amazonaws.com/frontend
-  tag: "build-3"
+  tag: "28"
   containerPort: 8080
   servicePort: 80
   serviceType: NodePort
