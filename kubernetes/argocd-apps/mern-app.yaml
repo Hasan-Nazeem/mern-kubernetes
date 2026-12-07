@@ -1,8 +1,10 @@
+
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: mern-app
   namespace: argocd
+
 spec:
   project: default
 
@@ -26,5 +28,11 @@ spec:
         - /spec/replicas
 
   syncPolicy:
+    automated:
+      enabled: true
+      prune: false
+      selfHeal: true
     syncOptions:
       - RespectIgnoreDifferences=true
+      - ApplyOutOfSyncOnly=true
+
